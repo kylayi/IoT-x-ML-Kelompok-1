@@ -1,0 +1,10 @@
+# kredensial
+secrets.h
+# hasil compile Arduino
+build/
+*.bin
+*.elf
+*.map
+# Python
+__pycache__/
+*.pyc
