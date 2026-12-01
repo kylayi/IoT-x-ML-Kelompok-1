@@ -1,3 +1,5 @@
 timestamp,session_id,event
 2026-12-01T16:04:37.454,S02,"logger mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=60s stabil=540s"
 2026-12-01T16:04:47.570,S02,MULAI N2 (normal) run 1: pompa 40% pintu 100%
+2026-12-01T16:14:47.741,S02,SELESAI N2 run 1
+2026-12-01T16:15:42.441,S02,logger selesai
