@@ -1,5 +1,40 @@
 timestamp,session_id,event
-2026-12-01T15:51:11.823,S01,"logger mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=60s stabil=540s"
-2026-12-01T15:51:36.081,S01,MULAI N1 (normal) run 1: pompa 30% pintu 100%
-2026-12-01T16:01:36.402,S01,SELESAI N1 run 1
-2026-12-01T16:04:34.408,S01,logger selesai
+2026-12-02T00:06:25.985,S01,"logger mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=30s stabil=90s"
+2026-12-02T00:06:39.096,S01,AUTO urutan: S30 A2 A1 S100 N2 S100 A2 N1 S50 N1 S70 A1 S70 S30 S50 N2
+2026-12-02T00:09:37.470,S01,logger selesai
+2026-12-02T00:10:10.461,S01,"logger mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=30s stabil=90s"
+2026-12-02T00:10:17.636,S01,AUTO urutan: S30 S70 N1 N1 A2 S50 S100 S100 S70 S50 A1 A2 S30 N2 A1 N2
+2026-12-02T00:10:17.760,S01,MULAI S30 (tersumbat) run 1: pompa 40% pintu 70% rekam 90s
+2026-12-02T00:12:18.005,S01,SELESAI S30 run 1
+2026-12-02T00:12:18.059,S01,MULAI S70 (tersumbat) run 1: pompa 40% pintu 30% rekam 90s
+2026-12-02T00:14:18.270,S01,SELESAI S70 run 1
+2026-12-02T00:14:18.328,S01,MULAI N1 (normal) run 1: pompa 30% pintu 100% rekam 90s
+2026-12-02T00:16:18.524,S01,SELESAI N1 run 1
+2026-12-02T00:16:18.559,S01,MULAI N1 (normal) run 2: pompa 30% pintu 100% rekam 90s
+2026-12-02T00:18:18.883,S01,SELESAI N1 run 2
+2026-12-02T00:18:18.916,S01,MULAI A2 (aliran_tinggi) run 1: pompa 55% pintu 100% rekam 90s
+2026-12-02T00:19:56.104,S01,BATAL A2: mode ALARM / LUAP - interlock luap
+2026-12-02T00:20:08.436,S01,MULAI S50 (tersumbat) run 1: pompa 40% pintu 50% rekam 90s
+2026-12-02T00:22:08.640,S01,SELESAI S50 run 1
+2026-12-02T00:22:08.680,S01,MULAI S100 (tersumbat) run 1: pompa 30% pintu 0% rekam 90s
+2026-12-02T00:24:08.848,S01,SELESAI S100 run 1
+2026-12-02T00:24:08.877,S01,MULAI S100 (tersumbat) run 2: pompa 30% pintu 0% rekam 90s
+2026-12-02T00:26:09.103,S01,SELESAI S100 run 2
+2026-12-02T00:26:09.137,S01,MULAI S70 (tersumbat) run 2: pompa 40% pintu 30% rekam 90s
+2026-12-02T00:28:09.301,S01,SELESAI S70 run 2
+2026-12-02T00:28:09.354,S01,MULAI S50 (tersumbat) run 2: pompa 40% pintu 50% rekam 90s
+2026-12-02T00:30:09.582,S01,SELESAI S50 run 2
+2026-12-02T00:30:09.630,S01,MULAI A1 (aliran_tinggi) run 1: pompa 45% pintu 100% rekam 90s
+2026-12-02T00:32:09.765,S01,SELESAI A1 run 1
+2026-12-02T00:32:09.798,S01,MULAI A2 (aliran_tinggi) run 2: pompa 55% pintu 100% rekam 90s
+2026-12-02T00:33:07.444,S01,BATAL A2: mode ALARM / LUAP - interlock luap
+2026-12-02T00:33:19.447,S01,MULAI S30 (tersumbat) run 2: pompa 40% pintu 70% rekam 90s
+2026-12-02T00:35:19.677,S01,SELESAI S30 run 2
+2026-12-02T00:35:19.707,S01,MULAI N2 (normal) run 1: pompa 40% pintu 100% rekam 90s
+2026-12-02T00:37:19.954,S01,SELESAI N2 run 1
+2026-12-02T00:37:19.990,S01,MULAI A1 (aliran_tinggi) run 2: pompa 45% pintu 100% rekam 90s
+2026-12-02T00:39:20.179,S01,SELESAI A1 run 2
+2026-12-02T00:39:20.240,S01,MULAI N2 (normal) run 2: pompa 40% pintu 100% rekam 90s
+2026-12-02T00:41:20.420,S01,SELESAI N2 run 2
+2026-12-02T00:41:20.445,S01,AUTO selesai
+2026-12-02T00:42:33.639,S01,logger selesai

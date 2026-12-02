@@ -1,3 +1,7 @@
+#include <EEPROM.h>
+
+#include <EEPROM.h>
+
 /* =====================================================================================
    DETEKSI SUMBATAN SALURAN — firmware utama  v1.0.5 (satu file, + mode ambil data + OTA + update via browser)
    ESP32 DevKit V1 · PCB bolong v3.3 · Arduino IDE (core ESP32 2.x atau 3.x)
@@ -42,17 +46,17 @@ float FLOW_K_HZ_IN  = 7.5;                     // Hz per (L/min) sensor inlet  (
 float FLOW_K_HZ_OUT = 7.5;                     // Hz per (L/min) sensor outlet
 
 // --- geometri ultrasonik ---
-// Jarak muka transduser ke DASAR DALAM akuarium (ukur sendiri dgn penggaris, mm).
+// Jarak muka transduser ke DASAR DALAM akuarium (ukur sendiri dgn penggaris, cm).
 // Level air = TINGGI_SENSOR - jarak terukur.
-float TINGGI_SENSOR_HULU_MM  = 120.0;
-float TINGGI_SENSOR_HILIR_MM = 120.0;
+float TINGGI_SENSOR_HULU_CM  = 12.1;
+float TINGGI_SENSOR_HILIR_CM = 11.6;
 
 // --- ambang deteksi (sesuaikan saat uji) ---
-float DL_SUMBAT_MM      = 20.0;   // selisih level hulu - hilir yang dianggap tidak wajar
+float DL_SUMBAT_CM      = 2.0;   // selisih level hulu - hilir (cm) yang dianggap tidak wajar
 float RASIO_Q_SUMBAT    = 0.70;   // Q_out / Q_in di bawah ini -> aliran tertahan
 float Q_MIN_LPM         = 0.8;    // di bawah ini debit dianggap 0 (YF-S201 tidak akurat < 1 L/min)
-float LEVEL_BESAR_MM    = 70.0;   // dua level di atas ini & selisih kecil -> ALIRAN BESAR
-float LEVEL_MAKS_MM     = 100.0;  // batas aman akuarium (tinggi 120): pompa dimatikan paksa
+float LEVEL_BESAR_CM    = 5.5;   // dua level (cm) di atas ini & selisih kecil -> ALIRAN BESAR
+float LEVEL_MAKS_CM     = 8.5;  // batas aman akuarium (tinggi 12 cm): pompa dimatikan paksa
 uint32_t KONFIRMASI_MS  = 3000;   // kondisi sumbatan harus bertahan selama ini
 bool POMPA_MATI_SAAT_SUMBATAN = true;
 // MODE AMBIL DATA: true = deteksi sumbatan berbasis aturan DIMATIKAN agar pompa tidak mati saat
@@ -100,7 +104,7 @@ const char* namaKondisi(Kondisi k) { switch (k) { case Kondisi::STANDBY: return 
 
 volatile uint32_t pulsIn = 0, pulsOut = 0;
 float qIn = 0, qOut = 0;                 // L/min
-float levelHulu = NAN, levelHilir = NAN; // mm (NAN = sensor tidak terbaca)
+float levelHulu = NAN, levelHilir = NAN; // cm (NAN = sensor tidak terbaca)
 uint8_t pumpDuty = 0;
 int gateBukaPct = 100;                   // 0 = tersumbat total, 100 = terbuka penuh
 uint32_t tSumbatMulai = 0;
@@ -119,13 +123,13 @@ void pintuSet(int pct) {                 // 0..100 % bukaan
 }
 
 // ================================ 6. SENSOR ===========================================
-float bacaJarakMm(uint8_t trig, uint8_t echo) {
+float bacaJarakCm(uint8_t trig, uint8_t echo) {
   digitalWrite(trig, LOW);  delayMicroseconds(3);
   digitalWrite(trig, HIGH); delayMicroseconds(10);
   digitalWrite(trig, LOW);
   unsigned long us = pulseIn(echo, HIGH, 12000UL);        // maks ±2 m; blok maks 12 ms
   if (us == 0) return NAN;
-  return us * 0.1715f;                                    // (343 m/s / 2) dalam mm/µs
+  return us * 0.01715f;                                   // (343 m/s / 2) dalam cm/µs
 }
 float median5(float* v) {                                 // median 5 data, abaikan NAN
   float a[5]; int n = 0;
@@ -137,8 +141,8 @@ float median5(float* v) {                                 // median 5 data, abai
 float bufHu[5] = {NAN, NAN, NAN, NAN, NAN}, bufHi[5] = {NAN, NAN, NAN, NAN, NAN}; uint8_t iBuf = 0;
 void updateUltrasonik() {                                 // dipanggil tiap 60 ms, bergantian
   static bool giliranHulu = true;
-  if (giliranHulu) { float d = bacaJarakMm(PIN_TRIG_HULU, PIN_ECHO_HULU);  bufHu[iBuf] = isnan(d) ? NAN : TINGGI_SENSOR_HULU_MM - d; }
-  else             { float d = bacaJarakMm(PIN_TRIG_HILIR, PIN_ECHO_HILIR); bufHi[iBuf] = isnan(d) ? NAN : TINGGI_SENSOR_HILIR_MM - d; iBuf = (iBuf + 1) % 5; }
+  if (giliranHulu) { float d = bacaJarakCm(PIN_TRIG_HULU, PIN_ECHO_HULU);  bufHu[iBuf] = isnan(d) ? NAN : TINGGI_SENSOR_HULU_CM - d; }
+  else             { float d = bacaJarakCm(PIN_TRIG_HILIR, PIN_ECHO_HILIR); bufHi[iBuf] = isnan(d) ? NAN : TINGGI_SENSOR_HILIR_CM - d; iBuf = (iBuf + 1) % 5; }
   giliranHulu = !giliranHulu;
   levelHulu = median5(bufHu); levelHilir = median5(bufHi);
 }
@@ -152,7 +156,7 @@ void updateFlow(uint32_t dtMs) {                          // dipanggil tiap 1000
 // ================================ 7. LOGIKA DETEKSI ==================================
 void evaluasi(uint32_t now) {
   bool levelOk = !isnan(levelHulu) && !isnan(levelHilir);
-  if (levelOk && (levelHulu > LEVEL_MAKS_MM || levelHilir > LEVEL_MAKS_MM)) {   // pengaman luap: selalu aktif
+  if (levelOk && (levelHulu > LEVEL_MAKS_CM || levelHilir > LEVEL_MAKS_CM)) {   // pengaman luap: selalu aktif
     kondisi = Kondisi::LUAP;
     if (pumpDuty) pompaSet(0);
     if (mode == Mode::AUTO) { mode = Mode::ALARM; Serial.println(F("[ALARM] level melewati batas -> pompa mati")); }
@@ -163,18 +167,18 @@ void evaluasi(uint32_t now) {
   if (!levelOk || qIn < Q_MIN_LPM) { kondisi = Kondisi::NORMAL; tSumbatMulai = 0; return; }   // data belum cukup
   float dL = levelHulu - levelHilir;
   float rasio = qOut / qIn;
-  bool tandaSumbat = (dL > DL_SUMBAT_MM) && (rasio < RASIO_Q_SUMBAT);
+  bool tandaSumbat = (dL > DL_SUMBAT_CM) && (rasio < RASIO_Q_SUMBAT);
   if (tandaSumbat) {
     if (tSumbatMulai == 0) tSumbatMulai = now;
     if (now - tSumbatMulai >= KONFIRMASI_MS) {
       kondisi = Kondisi::SUMBATAN; mode = Mode::ALARM;
       if (POMPA_MATI_SAAT_SUMBATAN) pompaSet(0);
-      Serial.printf("[ALARM] SUMBATAN: dL=%.0f mm, Qout/Qin=%.2f\n", dL, rasio);
+      Serial.printf("[ALARM] SUMBATAN: dL=%.1f cm, Qout/Qin=%.2f\n", dL, rasio);
     }
     return;
   }
   tSumbatMulai = 0;
-  kondisi = (levelHulu > LEVEL_BESAR_MM && levelHilir > LEVEL_BESAR_MM - DL_SUMBAT_MM) ? Kondisi::ALIRAN_BESAR : Kondisi::NORMAL;
+  kondisi = (levelHulu > LEVEL_BESAR_CM && levelHilir > LEVEL_BESAR_CM - DL_SUMBAT_CM) ? Kondisi::ALIRAN_BESAR : Kondisi::NORMAL;
 }
 
 // ================================ 8. TOMBOL (debounce non-blocking) ==================
@@ -193,7 +197,7 @@ void cmdStart() {
   else Serial.printf("[CMD] START ditolak (mode %s; tekan RESET dulu)\n", namaMode(mode));
 }
 void cmdStop() { pompaSet(0); pintuSet(100); mode = Mode::STOPPED; kondisi = Kondisi::STANDBY; Serial.println(F("[CMD] STOP -> pompa mati, pintu dibuka")); }
-bool kondisiAman() { return isnan(levelHulu) || levelHulu < LEVEL_BESAR_MM; }
+bool kondisiAman() { return isnan(levelHulu) || levelHulu < LEVEL_BESAR_CM; }
 void cmdReset() {
   if ((mode == Mode::STOPPED || mode == Mode::ALARM) && kondisiAman()) {
     mode = Mode::IDLE; kondisi = Kondisi::STANDBY; tSumbatMulai = 0; Serial.println(F("[CMD] RESET -> IDLE"));
@@ -265,7 +269,7 @@ const char HALAMAN[] PROGMEM =
   "function c(x){fetch('/api/cmd?c='+x).then(r=>r.text()).then(t=>{document.getElementById('info').textContent=t;u()})}\n"
   "function f(v,s){return v===null?'—':v.toFixed(s)}\n"
   "function u(){fetch('/api/status').then(r=>r.json()).then(d=>{const s=document.getElementById('st');s.textContent=d.mode+' · '+d.kondisi;s.style.background=col[d.kondisi]||'#888';\n"
-  "lh.textContent=f(d.level_hulu,0)+' mm';li.textContent=f(d.level_hilir,0)+' mm';qi.textContent=f(d.q_in,2)+' L/min';qo.textContent=f(d.q_out,2)+' L/min';\n"
+  "lh.textContent=f(d.level_hulu,0)+' cm';li.textContent=f(d.level_hilir,0)+' cm';qi.textContent=f(d.q_in,2)+' L/min';qo.textContent=f(d.q_out,2)+' L/min';\n"
   "pv.textContent=d.pompa_pct;gv.textContent=d.pintu_pct;info.textContent='RSSI '+d.rssi+' dBm · uptime '+Math.floor(d.uptime_s/60)+' menit · total masuk '+d.liter_in.toFixed(1)+' L'}).catch(()=>{})}\n"
   "setInterval(u,1000);u();</script></body></html>";
 
@@ -426,8 +430,8 @@ void mqttPublishTelemetry(uint32_t now) {
   payload += "\"device\":\"IoTxML\",";
   payload += "\"mode\":\"" + String(namaMode(mode)) + "\",";
   payload += "\"kondisi\":\"" + String(namaKondisi(kondisi)) + "\",";
-  payload += "\"level_hulu_mm\":" + jsonNum(levelHulu, 1) + ",";
-  payload += "\"level_hilir_mm\":" + jsonNum(levelHilir, 1) + ",";
+  payload += "\"level_hulu_cm\":" + jsonNum(levelHulu, 1) + ",";
+  payload += "\"level_hilir_cm\":" + jsonNum(levelHilir, 1) + ",";
   payload += "\"flow_in_lpm\":" + String(qIn, 2) + ",";
   payload += "\"flow_out_lpm\":" + String(qOut, 2) + ",";
   payload += "\"liter_in\":" + String(literIn, 2) + ",";
@@ -477,7 +481,7 @@ void loop() {
   if (Serial.available()) { String s = Serial.readStringUntil('\n'); Serial.println(jalankanPerintah(s)); }
   if (now - tLog >= 1000) {
     tLog = now;
-    Serial.printf("%s | %-12s | hulu %5.1f mm  hilir %5.1f mm | Qin %4.2f  Qout %4.2f L/min | pompa %3u%% pintu %3d%% | WiFi %s\n",
+    Serial.printf("%s | %-12s | hulu %5.1f cm  hilir %5.1f cm | Qin %4.2f  Qout %4.2f L/min | pompa %3u%% pintu %3d%% | WiFi %s\n",
       namaMode(mode), namaKondisi(kondisi), levelHulu, levelHilir, qIn, qOut, pumpDuty * 100 / 255, gateBukaPct,
       WiFi.status() == WL_CONNECTED ? "OK" : "--");
   }

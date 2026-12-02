@@ -25,7 +25,7 @@ except ImportError:
 BROKER, PORT = "broker.emqx.io", 1883
 
 # Duty pompa (%) -> isi setelah kalibrasi (perintah p <angka> di menu).
-# rendah: Qin ~1.2-1.5 L/min | sedang: ~2 L/min | tinggi/maks: setinggi mungkin, level < 100 mm saat pintu 100%
+# rendah: Qin ~1.2-1.5 L/min | sedang: ~2 L/min | tinggi/maks: setinggi mungkin, level < 10 cm saat pintu 100%
 POMPA_PCT = {"rendah": 30, "sedang": 40, "tinggi": 45, "maks": 55}
 
 # ID: (label, level pompa, bukaan pintu %)
@@ -42,10 +42,10 @@ KONDISI = {
 }
 KONDISI_TRAINING = ["N1", "N2", "A1", "A2", "S30", "S50", "S70", "S100"]
 DATA_BASI_S = 5        # telemetri tidak datang > 5 s -> dianggap putus
-LEVEL_VALID = (0, 120) # mm, rentang valid ultrasonik (tinggi akuarium)
+LEVEL_VALID = (0, 12) # cm, rentang valid ultrasonik (tinggi akuarium)
 
 KOLOM = ["timestamp", "session_id", "operator", "device_id", "run_ke", "condition_id", "label", "tingkat_sumbatan_pct", "fase",
-         "level_hulu_mm", "level_hilir_mm", "flow_in_lpm", "flow_out_lpm", "liter_in", "liter_out",
+         "level_hulu_cm", "level_hilir_cm", "flow_in_lpm", "flow_out_lpm", "liter_in", "liter_out",
          "pump_pct", "gate_pct", "mode", "kondisi_fw", "ambil_data", "wifi_rssi", "uptime_s", "valid", "notes"]
 
 # ============================ STATUS BERSAMA ============================
@@ -81,7 +81,7 @@ class Perekam:
 
 
 def cek_valid(d):
-    for k in ("level_hulu_mm", "level_hilir_mm"):
+    for k in ("level_hulu_cm", "level_hilir_cm"):
         v = d.get(k)
         if v is None or not (LEVEL_VALID[0] <= v <= LEVEL_VALID[1]):
             return 0
@@ -115,7 +115,7 @@ def buat_mqtt(rek, device_filter):
                 "timestamp": ts(), "session_id": rek.sesi, "operator": rek.operator, "device_id": dev,
                 "run_ke": st["run"] if st["cid"] else "", "condition_id": st["cid"], "label": label,
                 "tingkat_sumbatan_pct": (100 - KONDISI[st["cid"]][2]) if st["cid"] in KONDISI else "", "fase": fase,
-                "level_hulu_mm": d.get("level_hulu_mm"), "level_hilir_mm": d.get("level_hilir_mm"),
+                "level_hulu_cm": d.get("level_hulu_cm"), "level_hilir_cm": d.get("level_hilir_cm"),
                 "flow_in_lpm": d.get("flow_in_lpm"), "flow_out_lpm": d.get("flow_out_lpm"),
                 "liter_in": d.get("liter_in"), "liter_out": d.get("liter_out"),
                 "pump_pct": d.get("pump_pct"), "gate_pct": d.get("gate_pct"),
@@ -190,19 +190,15 @@ def tampil(prefix, sisa):
         info = "!! DATA PUTUS / BELUM ADA TELEMETRI !!"
     else:
         f = lambda v, n=1: "  -  " if v is None else f"{v:5.{n}f}"
-        info = (f"hulu {f(d.get('level_hulu_mm'))} hilir {f(d.get('level_hilir_mm'))} mm | "
+        info = (f"hulu {f(d.get('level_hulu_cm'))} hilir {f(d.get('level_hilir_cm'))} cm | "
                 f"Qin {f(d.get('flow_in_lpm'),2)} Qout {f(d.get('flow_out_lpm'),2)} | "
                 f"pompa {d.get('pump_pct')}% pintu {d.get('gate_pct')}% | {d.get('mode')}")
     print(f"\r  {prefix} sisa {sisa:3d}s | {info}   ", end="", flush=True)
 
 
-def jalankan_kondisi(rek, cid, run_ke, t_trans, t_stabil):
-    """Return True bila selesai normal, False bila dibatalkan (ALARM/LUAP)."""
-    label = KONDISI[cid][0]
-    with kunci:
-        st.update(cid=cid, label=label, run=run_ke, fase="transisi", notes="")
-    atur_kondisi(cid)
-    rek.event(f"MULAI {cid} ({label}) run {run_ke}: pompa {POMPA_PCT[KONDISI[cid][1]]}% pintu {KONDISI[cid][2]}%")
+def _jalani_fase(cid, t_trans, t_stabil):
+    """Jalankan transisi lalu rekam stabil.
+    Return (status, sisa_stabil_s, data): status 'ok', 'alarm' (interlock luap) atau 'stop'."""
     for fase, durasi in (("transisi", t_trans), ("stabil", t_stabil)):
         with kunci:
             st["fase"] = fase
@@ -210,18 +206,76 @@ def jalankan_kondisi(rek, cid, run_ke, t_trans, t_stabil):
         while time.time() < t_akhir:
             d, umur = data_terakhir()
             if d and umur < DATA_BASI_S and d.get("mode") in ("ALARM", "STOP"):
-                with kunci:
-                    st["notes"] = f"batal_{d.get('kondisi')}"
-                rek.event(f"BATAL {cid}: mode {d.get('mode')} / {d.get('kondisi')} (interlock luap?)")
-                with kunci:
-                    st.update(cid="", label="", fase="idle", notes="")
-                kirim("gate=100")
-                return False
+                sisa = t_stabil if fase == "transisi" else max(0, int(t_akhir - time.time()))
+                return ("alarm" if d.get("mode") == "ALARM" else "stop"), sisa, d
             tampil(f"[{fase:8s}] {cid}", int(t_akhir - time.time()))
             time.sleep(0.5)
+    return "ok", 0, None
+
+
+def tunggu_level_turun(rek, batas_cm, batas_s=300):
+    """Tunggu sampai level hulu & hilir di bawah batas_cm (pompa sudah dimatikan interlock)."""
+    t0 = time.time()
+    while time.time() - t0 < batas_s:
+        d, umur = data_terakhir()
+        if d and umur < DATA_BASI_S:
+            hu, hi = d.get("level_hulu_cm"), d.get("level_hilir_cm")
+            if hu is not None and hi is not None and hu < batas_cm and hi < batas_cm:
+                return True
+            print(f"\r  [alarm] tunggu level < {batas_cm} cm | hulu {hu} hilir {hi} cm | {d.get('mode')}   ",
+                  end="", flush=True)
+        time.sleep(1)
+    return False
+
+
+def jalankan_kondisi(rek, cid, run_ke, t_trans, t_stabil, ulang_saat_luap=False, maks_luap=3, level_lanjut=50):
+    """Return True bila selesai, False bila dibatalkan.
+    ulang_saat_luap=True (dipakai perintah k): bila interlock luap aktif, tunggu alarm selesai
+    (pintu dibuka, level turun, ESP32 kembali AUTO), lalu LANJUTKAN kondisi yang sama dengan
+    sisa waktu rekam. Data saat alarm tetap tersimpan dengan fase 'alarm' dan tanpa label."""
+    label = KONDISI[cid][0]
+    sisa_stabil, n_luap = t_stabil, 0
+    while True:
+        with kunci:
+            st.update(cid=cid, label=label, run=run_ke, fase="transisi",
+                      notes=f"setelah_luap_{n_luap}" if n_luap else "")
+        atur_kondisi(cid)
+        aksi = "LANJUT" if n_luap else "MULAI"
+        rek.event(f"{aksi} {cid} ({label}) run {run_ke}: pompa {POMPA_PCT[KONDISI[cid][1]]}% "
+                  f"pintu {KONDISI[cid][2]}% rekam {sisa_stabil}s")
+        status, sisa_stabil, d = _jalani_fase(cid, t_trans, sisa_stabil)
+        if status == "ok":
+            break
+        info = f"mode {d.get('mode')} / {d.get('kondisi')}"
+        if status == "stop" or not ulang_saat_luap or n_luap >= maks_luap:
+            alasan = "dihentikan (STOP)" if status == "stop" else (
+                f"luap sudah {n_luap + 1}x" if ulang_saat_luap else "interlock luap")
+            rek.event(f"BATAL {cid}: {info} - {alasan}")
+            with kunci:
+                st.update(cid="", label="", fase="idle", notes="")
+            kirim("gate=100")
+            return False
+        n_luap += 1
+        with kunci:
+            st.update(fase="alarm", notes=f"luap_{n_luap}")     # baris saat alarm: tanpa label
+        rek.event(f"LUAP ke-{n_luap} saat {cid} ({info}): tunggu alarm selesai, sisa rekam {sisa_stabil}s")
+        kirim("gate=100")                                         # buka pintu agar level turun
+        if not tunggu_level_turun(rek, level_lanjut):
+            rek.event(f"BATAL {cid}: level tidak turun di bawah {level_lanjut} cm")
+            with kunci:
+                st.update(cid="", label="", fase="idle", notes="")
+            return False
+        if not pastikan_auto(rek):                               # reset + start setelah level aman
+            rek.event(f"BATAL {cid}: ESP32 tidak kembali ke AUTO")
+            with kunci:
+                st.update(cid="", label="", fase="idle", notes="")
+            return False
+        print()
+        if sisa_stabil <= 0:
+            break
     with kunci:
         st.update(cid="", label="", fase="idle", notes="")
-    rek.event(f"SELESAI {cid} run {run_ke}")
+    rek.event(f"SELESAI {cid} run {run_ke}" + (f" (dengan {n_luap}x luap)" if n_luap else ""))
     return True
 
 
@@ -229,7 +283,7 @@ def jalankan_kondisi(rek, cid, run_ke, t_trans, t_stabil):
 BANTUAN = """
 Perintah:
   auto          jalankan 1 sesi penuh: 8 kondisi training x ulangan, urutan diacak
-  k <ID>        jalankan 1 kondisi, mis. 'k S50' atau 'k S100'   (ID: {ids})
+  k <ID>        jalankan 1 kondisi (bila luap: tunggu alarm selesai lalu lanjut), mis. 'k S50' atau 'k S100'   (ID: {ids})
   p <0-100>     kalibrasi: set duty pompa %        g <0-100>  set bukaan pintu %
   lihat [detik] tampilkan pembacaan langsung (default 15 s)
   catat <teks>  tambah catatan event (mis. 'catat pakai sumbatan daun')
@@ -248,6 +302,8 @@ def main():
     ap.add_argument("--stabil", type=int, default=90)
     ap.add_argument("--ulangan", type=int, default=2)
     ap.add_argument("--folder", default="data/raw")
+    ap.add_argument("--level-lanjut", type=float, default=5.0, help="perintah k: setelah luap, lanjut bila level < nilai ini (cm)")
+    ap.add_argument("--maks-luap", type=int, default=3, help="perintah k: batas berapa kali luap sebelum kondisi dibatalkan")
     a = ap.parse_args()
     HOST = None if a.host.lower() == "none" else a.host
     if HOST and "x" in HOST.lower().split(".")[-1] or (a.device and "XXXX" in a.device.upper() and not
@@ -301,7 +357,8 @@ def main():
                     if cid not in KONDISI:
                         print(f"  ID tidak dikenal. Pilihan: {', '.join(KONDISI)}"); continue
                     if pastikan_auto(rek):
-                        jalankan_kondisi(rek, cid, 1, a.transisi, a.stabil)
+                        jalankan_kondisi(rek, cid, 1, a.transisi, a.stabil, ulang_saat_luap=True, maks_luap=a.maks_luap,
+                                         level_lanjut=a.level_lanjut)
                 elif c0 in ("p", "g"):
                     if c0 == "p":
                         pastikan_auto(rek)
