@@ -1,2 +1,0 @@
-timestamp,session_id,event
-2026-12-01T15:16:03.231,S00,"logger mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=60s stabil=60s"

@@ -25,7 +25,7 @@ except ImportError:
 BROKER, PORT = "broker.emqx.io", 1883
 
 # Duty pompa (%) -> isi setelah kalibrasi (perintah p <angka> di menu).
-# rendah: Qin ~1.2-1.5 L/min | sedang: ~2 L/min | tinggi/maks: setinggi mungkin, level < 100 mm saat pintu 100%
+# rendah: Qin ~1.2-1.5 L/min | sedang: ~2 L/min | tinggi/maks: setinggi mungkin, level < 10 cm saat pintu 100%
 POMPA_PCT = {"rendah": 30, "sedang": 40, "tinggi": 45, "maks": 55}
 
 # ID: (label, level pompa, bukaan pintu %)
@@ -42,10 +42,10 @@ KONDISI = {
 }
 KONDISI_TRAINING = ["N1", "N2", "A1", "A2", "S30", "S50", "S70", "S100"]
 DATA_BASI_S = 5        # telemetri tidak datang > 5 s -> dianggap putus
-LEVEL_VALID = (0, 120) # mm, rentang valid ultrasonik (tinggi akuarium)
+LEVEL_VALID = (0, 12) # cm, rentang valid ultrasonik (tinggi akuarium)
 
 KOLOM = ["timestamp", "session_id", "operator", "device_id", "run_ke", "condition_id", "label", "tingkat_sumbatan_pct", "fase",
-         "level_hulu_mm", "level_hilir_mm", "flow_in_lpm", "flow_out_lpm", "liter_in", "liter_out",
+         "level_hulu_cm", "level_hilir_cm", "flow_in_lpm", "flow_out_lpm", "liter_in", "liter_out",
          "pump_pct", "gate_pct", "mode", "kondisi_fw", "ambil_data", "wifi_rssi", "uptime_s", "valid", "notes"]
 
 # ============================ STATUS BERSAMA ============================
@@ -81,7 +81,7 @@ class Perekam:
 
 
 def cek_valid(d):
-    for k in ("level_hulu_mm", "level_hilir_mm"):
+    for k in ("level_hulu_cm", "level_hilir_cm"):
         v = d.get(k)
         if v is None or not (LEVEL_VALID[0] <= v <= LEVEL_VALID[1]):
             return 0
@@ -158,7 +158,7 @@ def buat_mqtt(rek, device_filter):
                 "timestamp": ts(), "session_id": rek.sesi, "operator": rek.operator, "device_id": dev,
                 "run_ke": st["run"] if st["cid"] else "", "condition_id": st["cid"], "label": label,
                 "tingkat_sumbatan_pct": (100 - KONDISI[st["cid"]][2]) if st["cid"] in KONDISI else "", "fase": fase,
-                "level_hulu_mm": d.get("level_hulu_mm"), "level_hilir_mm": d.get("level_hilir_mm"),
+                "level_hulu_cm": d.get("level_hulu_cm"), "level_hilir_cm": d.get("level_hilir_cm"),
                 "flow_in_lpm": d.get("flow_in_lpm"), "flow_out_lpm": d.get("flow_out_lpm"),
                 "liter_in": d.get("liter_in"), "liter_out": d.get("liter_out"),
                 "pump_pct": d.get("pump_pct"), "gate_pct": d.get("gate_pct"),
@@ -233,7 +233,7 @@ def tampil(prefix, sisa):
         info = "!! DATA PUTUS / BELUM ADA TELEMETRI !!"
     else:
         f = lambda v, n=1: "  -  " if v is None else f"{v:5.{n}f}"
-        info = (f"hulu {f(d.get('level_hulu_mm'))} hilir {f(d.get('level_hilir_mm'))} mm | "
+        info = (f"hulu {f(d.get('level_hulu_cm'))} hilir {f(d.get('level_hilir_cm'))} cm | "
                 f"Qin {f(d.get('flow_in_lpm'),2)} Qout {f(d.get('flow_out_lpm'),2)} | "
                 f"pompa {d.get('pump_pct')}% pintu {d.get('gate_pct')}% | {d.get('mode')}")
     print(f"\r  {prefix} sisa {sisa:3d}s | {info}   ", end="", flush=True)
@@ -256,16 +256,28 @@ def _jalani_fase(cid, t_trans, t_stabil):
     return "ok", 0, None
 
 
+<<<<<<< HEAD
 def tunggu_level_turun(rek, batas_mm, batas_s=300):
     """Tunggu sampai level hulu & hilir di bawah batas_mm (pompa sudah dimatikan interlock)."""
+=======
+def tunggu_level_turun(rek, batas_cm, batas_s=300):
+    """Tunggu sampai level hulu & hilir di bawah batas_cm (pompa sudah dimatikan interlock)."""
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381
     t0 = time.time()
     while time.time() - t0 < batas_s:
         d, umur = data_terakhir()
         if d and umur < DATA_BASI_S:
+<<<<<<< HEAD
             hu, hi = d.get("level_hulu_mm"), d.get("level_hilir_mm")
             if hu is not None and hi is not None and hu < batas_mm and hi < batas_mm:
                 return True
             print(f"\r  [alarm] tunggu level < {batas_mm} mm | hulu {hu} hilir {hi} mm | {d.get('mode')}   ",
+=======
+            hu, hi = d.get("level_hulu_cm"), d.get("level_hilir_cm")
+            if hu is not None and hi is not None and hu < batas_cm and hi < batas_cm:
+                return True
+            print(f"\r  [alarm] tunggu level < {batas_cm} cm | hulu {hu} hilir {hi} cm | {d.get('mode')}   ",
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381
                   end="", flush=True)
         time.sleep(1)
     return False
@@ -304,7 +316,11 @@ def jalankan_kondisi(rek, cid, run_ke, t_trans, t_stabil, ulang_saat_luap=False,
         rek.event(f"LUAP ke-{n_luap} saat {cid} ({info}): tunggu alarm selesai, sisa rekam {sisa_stabil}s")
         kirim("gate=100")                                         # buka pintu agar level turun
         if not tunggu_level_turun(rek, level_lanjut):
+<<<<<<< HEAD
             rek.event(f"BATAL {cid}: level tidak turun di bawah {level_lanjut} mm")
+=======
+            rek.event(f"BATAL {cid}: level tidak turun di bawah {level_lanjut} cm")
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381
             with kunci:
                 st.update(cid="", label="", fase="idle", notes="")
             return False
@@ -345,7 +361,11 @@ def main():
     ap.add_argument("--stabil", type=int, default=90)
     ap.add_argument("--ulangan", type=int, default=2)
     ap.add_argument("--folder", default="data/raw")
+<<<<<<< HEAD
     ap.add_argument("--level-lanjut", type=float, default=50, help="perintah k: setelah luap, lanjut bila level < nilai ini (mm)")
+=======
+    ap.add_argument("--level-lanjut", type=float, default=5.0, help="perintah k: setelah luap, lanjut bila level < nilai ini (cm)")
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381
     ap.add_argument("--maks-luap", type=int, default=3, help="perintah k: batas berapa kali luap sebelum kondisi dibatalkan")
     a = ap.parse_args()
     HOST = None if a.host.lower() == "none" else a.host
