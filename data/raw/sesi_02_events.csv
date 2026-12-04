@@ -1,4 +1,10 @@
 timestamp,session_id,event
+<<<<<<< HEAD
+2026-12-01T16:04:37.454,S02,"logger mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=60s stabil=540s"
+2026-12-01T16:04:47.570,S02,MULAI N2 (normal) run 1: pompa 40% pintu 100%
+2026-12-01T16:14:47.741,S02,SELESAI N2 run 1
+2026-12-01T16:15:42.441,S02,logger selesai
+=======
 2026-12-03T20:09:30.773,S02,"logger mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=30s stabil=90s"
 2026-12-03T20:09:39.979,S02,AUTO urutan: S50 A1 A2 N1 N2 S30 S100 N1 A1 N2 S50 S100 S70 A2 S70 S30
 2026-12-03T20:09:43.199,S02,MULAI S50 (tersumbat) run 1: pompa 40% pintu 50% rekam 90s
@@ -35,3 +41,4 @@ timestamp,session_id,event
 2026-12-03T20:39:32.785,S02,SELESAI S30 run 2
 2026-12-03T20:39:33.554,S02,AUTO selesai
 2026-12-03T20:41:13.462,S02,logger selesai
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381

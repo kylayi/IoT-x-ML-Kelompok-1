@@ -89,6 +89,45 @@ def cek_valid(d):
 
 
 # ============================ MQTT ============================
+# Nama kolom telemetri bisa berbeda antar versi firmware / API web -> disamakan di sini.
+ALIAS = {
+    "level_hulu_mm":  ("level_hulu_mm", "level_hulu", "hulu_mm", "hulu"),
+    "level_hilir_mm": ("level_hilir_mm", "level_hilir", "hilir_mm", "hilir"),
+    "flow_in_lpm":    ("flow_in_lpm", "q_in", "qin", "flow_in"),
+    "flow_out_lpm":   ("flow_out_lpm", "q_out", "qout", "flow_out"),
+    "pump_pct":       ("pump_pct", "pompa_pct"),
+    "gate_pct":       ("gate_pct", "pintu_pct"),
+    "wifi_rssi":      ("wifi_rssi", "rssi"),
+}
+KOLOM_TIDAK_DIKENAL = set()
+
+
+def samakan_kolom(d):
+    # firmware baru mengirim level dalam cm -> ubah ke mm agar dataset tetap satu satuan
+    for posisi in ("hulu", "hilir"):
+        mm, cm = f"level_{posisi}_mm", f"level_{posisi}_cm"
+        if d.get(mm) is None and d.get(cm) is not None:
+            try:
+                d[mm] = round(float(str(d[cm]).replace(",", ".")) * 10.0, 1)
+                d["satuan_level_asal"] = "cm"
+            except ValueError:
+                d[mm] = None
+    for baku, nama_lain in ALIAS.items():
+        if d.get(baku) is None:
+            for n in nama_lain:
+                if d.get(n) is not None:
+                    d[baku] = d[n]
+                    break
+    for k in ("level_hulu_mm", "level_hilir_mm", "flow_in_lpm", "flow_out_lpm"):
+        v = d.get(k)
+        if isinstance(v, str):                       # angka terkirim sebagai teks
+            try:
+                d[k] = float(v.replace(",", "."))
+            except ValueError:
+                d[k] = None
+    return d
+
+
 def buat_mqtt(rek, device_filter):
     topik = f"iotxml/sumbatan/{device_filter or '+'}/telemetry"
 
@@ -99,9 +138,13 @@ def buat_mqtt(rek, device_filter):
     def on_message(client, userdata, msg):
         dev = msg.topic.split("/")[2]
         try:
-            d = json.loads(msg.payload.decode())
+            d = samakan_kolom(json.loads(msg.payload.decode()))
         except Exception:
+            print(f"\n[MQTT] pesan tidak bisa dibaca: {msg.payload[:120]!r}")
             return
+        if d.get("level_hulu_mm") is None and "level" not in KOLOM_TIDAK_DIKENAL:
+            KOLOM_TIDAK_DIKENAL.add("level")
+            print(f"\n[MQTT] PERINGATAN: level hulu tidak ada / null di telemetri. Kolom diterima: {sorted(d)}")
         with kunci:
             if st["device"] is None:
                 st["device"] = dev
@@ -213,16 +256,28 @@ def _jalani_fase(cid, t_trans, t_stabil):
     return "ok", 0, None
 
 
+<<<<<<< HEAD
+def tunggu_level_turun(rek, batas_mm, batas_s=300):
+    """Tunggu sampai level hulu & hilir di bawah batas_mm (pompa sudah dimatikan interlock)."""
+=======
 def tunggu_level_turun(rek, batas_cm, batas_s=300):
     """Tunggu sampai level hulu & hilir di bawah batas_cm (pompa sudah dimatikan interlock)."""
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381
     t0 = time.time()
     while time.time() - t0 < batas_s:
         d, umur = data_terakhir()
         if d and umur < DATA_BASI_S:
+<<<<<<< HEAD
+            hu, hi = d.get("level_hulu_mm"), d.get("level_hilir_mm")
+            if hu is not None and hi is not None and hu < batas_mm and hi < batas_mm:
+                return True
+            print(f"\r  [alarm] tunggu level < {batas_mm} mm | hulu {hu} hilir {hi} mm | {d.get('mode')}   ",
+=======
             hu, hi = d.get("level_hulu_cm"), d.get("level_hilir_cm")
             if hu is not None and hi is not None and hu < batas_cm and hi < batas_cm:
                 return True
             print(f"\r  [alarm] tunggu level < {batas_cm} cm | hulu {hu} hilir {hi} cm | {d.get('mode')}   ",
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381
                   end="", flush=True)
         time.sleep(1)
     return False
@@ -261,7 +316,11 @@ def jalankan_kondisi(rek, cid, run_ke, t_trans, t_stabil, ulang_saat_luap=False,
         rek.event(f"LUAP ke-{n_luap} saat {cid} ({info}): tunggu alarm selesai, sisa rekam {sisa_stabil}s")
         kirim("gate=100")                                         # buka pintu agar level turun
         if not tunggu_level_turun(rek, level_lanjut):
+<<<<<<< HEAD
+            rek.event(f"BATAL {cid}: level tidak turun di bawah {level_lanjut} mm")
+=======
             rek.event(f"BATAL {cid}: level tidak turun di bawah {level_lanjut} cm")
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381
             with kunci:
                 st.update(cid="", label="", fase="idle", notes="")
             return False
@@ -302,7 +361,11 @@ def main():
     ap.add_argument("--stabil", type=int, default=90)
     ap.add_argument("--ulangan", type=int, default=2)
     ap.add_argument("--folder", default="data/raw")
+<<<<<<< HEAD
+    ap.add_argument("--level-lanjut", type=float, default=50, help="perintah k: setelah luap, lanjut bila level < nilai ini (mm)")
+=======
     ap.add_argument("--level-lanjut", type=float, default=5.0, help="perintah k: setelah luap, lanjut bila level < nilai ini (cm)")
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381
     ap.add_argument("--maks-luap", type=int, default=3, help="perintah k: batas berapa kali luap sebelum kondisi dibatalkan")
     a = ap.parse_args()
     HOST = None if a.host.lower() == "none" else a.host

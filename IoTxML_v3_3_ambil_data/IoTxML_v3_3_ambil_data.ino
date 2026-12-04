@@ -48,8 +48,13 @@ float FLOW_K_HZ_OUT = 7.5;                     // Hz per (L/min) sensor outlet
 // --- geometri ultrasonik ---
 // Jarak muka transduser ke DASAR DALAM akuarium (ukur sendiri dgn penggaris, cm).
 // Level air = TINGGI_SENSOR - jarak terukur.
+<<<<<<< HEAD:IoTxML_v3_3_ambil_data.ino
+float TINGGI_SENSOR_HULU_MM  = 90.0;
+float TINGGI_SENSOR_HILIR_MM = 90.0;
+=======
 float TINGGI_SENSOR_HULU_CM  = 12.1;
 float TINGGI_SENSOR_HILIR_CM = 11.6;
+>>>>>>> 1a3f61a78ef66635483882a51f64ca0758a9f381:IoTxML_v3_3_ambil_data/IoTxML_v3_3_ambil_data.ino
 
 // --- ambang deteksi (sesuaikan saat uji) ---
 float DL_SUMBAT_CM      = 2.0;   // selisih level hulu - hilir (cm) yang dianggap tidak wajar
