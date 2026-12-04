@@ -1,0 +1,23 @@
+timestamp,session_id,event
+2026-12-04T19:22:13.139,S09,"logger v2 mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=30s; target 150 baris stabil/kondisi; maks luap 5; lanjut < 5.0 cm"
+2026-12-04T19:22:59.115,S09,AUTO urutan: S100@40 S100@45 S100@45 S100@40 S100@35 S100@35
+2026-12-04T19:23:02.417,S09,MULAI S100@40 (tersumbat) run 1: pompa 40% pintu 0% target 150 baris stabil
+2026-12-04T19:26:01.741,S09,SELESAI S100@40 run 1: 150/150 baris stabil
+2026-12-04T19:26:01.855,S09,MULAI S100@45 (tersumbat) run 1: pompa 45% pintu 0% target 150 baris stabil
+2026-12-04T19:26:18.899,S09,"LUAP ke-1 saat S100@45 (mode ALARM / LUAP): alarm, pintu dinaikkan, terkumpul 0/150"
+2026-12-04T19:26:28.152,S09,"LANJUT S100@45 (tersumbat) run 1: pompa 45% pintu 0% target 150 baris stabil, sudah 0"
+2026-12-04T19:27:25.767,S09,"BERHENTI S100@45: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 27 baris"
+2026-12-04T19:27:25.768,S09,SELESAI S100@45 run 1: 27/150 baris stabil (dengan 1x luap)
+2026-12-04T19:27:32.135,S09,MULAI S100@45 (tersumbat) run 2: pompa 45% pintu 0% target 150 baris stabil
+2026-12-04T19:31:24.269,S09,"BERHENTI S100@45: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 78 baris"
+2026-12-04T19:31:24.270,S09,SELESAI S100@45 run 2: 78/150 baris stabil
+2026-12-04T19:31:27.494,S09,MULAI S100@40 (tersumbat) run 2: pompa 40% pintu 0% target 150 baris stabil
+2026-12-04T19:33:09.737,S09,"LUAP ke-1 saat S100@40 (mode ALARM / LUAP): alarm, pintu dinaikkan, terkumpul 71/150"
+2026-12-04T19:33:18.814,S09,"LANJUT S100@40 (tersumbat) run 2: pompa 40% pintu 0% target 150 baris stabil, sudah 71"
+2026-12-04T19:35:07.534,S09,SELESAI S100@40 run 2: 150/150 baris stabil (dengan 1x luap)
+2026-12-04T19:35:07.613,S09,MULAI S100@35 (tersumbat) run 1: pompa 35% pintu 0% target 150 baris stabil
+2026-12-04T19:38:07.995,S09,SELESAI S100@35 run 1: 150/150 baris stabil
+2026-12-04T19:38:08.093,S09,MULAI S100@35 (tersumbat) run 2: pompa 35% pintu 0% target 150 baris stabil
+2026-12-04T19:41:07.962,S09,SELESAI S100@35 run 2: 150/150 baris stabil
+2026-12-04T19:41:08.016,S09,AUTO selesai. Baris stabil per kondisi: S100@35 300/300 | S100@40 300/300 | S100@45 105/300
+2026-12-04T19:41:31.706,S09,logger selesai
