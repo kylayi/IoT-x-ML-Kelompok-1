@@ -1,0 +1,37 @@
+timestamp,session_id,event
+2026-12-04T17:56:38.025,S07,"logger mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=30s stabil=90s"
+2026-12-04T17:56:49.938,S07,AUTO urutan: N2 S70 A1 N1 N1 A1 S30 A2 S30 S100 S70 S50 S100 A2 N2 S50
+2026-12-04T17:56:53.303,S07,MULAI N2 (normal) run 1: pompa 40% pintu 100% rekam 90s
+2026-12-04T17:57:31.354,S07,BATAL N2: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T17:57:34.615,S07,MULAI S70 (tersumbat) run 1: pompa 40% pintu 30% rekam 90s
+2026-12-04T17:57:47.134,S07,BATAL S70: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T17:57:50.415,S07,MULAI A1 (aliran_tinggi) run 1: pompa 45% pintu 100% rekam 90s
+2026-12-04T17:59:50.648,S07,SELESAI A1 run 1
+2026-12-04T17:59:50.732,S07,MULAI N1 (normal) run 1: pompa 30% pintu 100% rekam 90s
+2026-12-04T18:01:30.369,S07,BATAL N1: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T18:01:33.651,S07,MULAI N1 (normal) run 2: pompa 30% pintu 100% rekam 90s
+2026-12-04T18:03:33.832,S07,SELESAI N1 run 2
+2026-12-04T18:03:33.927,S07,MULAI A1 (aliran_tinggi) run 2: pompa 45% pintu 100% rekam 90s
+2026-12-04T18:05:34.088,S07,SELESAI A1 run 2
+2026-12-04T18:05:34.205,S07,MULAI S30 (tersumbat) run 1: pompa 40% pintu 70% rekam 90s
+2026-12-04T18:07:16.382,S07,BATAL S30: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T18:07:23.591,S07,MULAI A2 (aliran_tinggi) run 1: pompa 55% pintu 100% rekam 90s
+2026-12-04T18:07:25.601,S07,BATAL A2: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T18:07:28.918,S07,MULAI S30 (tersumbat) run 2: pompa 40% pintu 70% rekam 90s
+2026-12-04T18:09:29.159,S07,SELESAI S30 run 2
+2026-12-04T18:09:29.238,S07,MULAI S100 (tersumbat) run 1: pompa 30% pintu 0% rekam 90s
+2026-12-04T18:10:15.298,S07,BATAL S100: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T18:10:18.597,S07,MULAI S70 (tersumbat) run 2: pompa 40% pintu 30% rekam 90s
+2026-12-04T18:10:19.598,S07,BATAL S70: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T18:10:22.876,S07,MULAI S50 (tersumbat) run 1: pompa 40% pintu 50% rekam 90s
+2026-12-04T18:12:23.100,S07,SELESAI S50 run 1
+2026-12-04T18:12:23.193,S07,MULAI S100 (tersumbat) run 2: pompa 30% pintu 0% rekam 90s
+2026-12-04T18:13:43.293,S07,BATAL S100: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T18:13:46.634,S07,MULAI A2 (aliran_tinggi) run 2: pompa 55% pintu 100% rekam 90s
+2026-12-04T18:14:32.695,S07,BATAL A2: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T18:14:42.272,S07,MULAI N2 (normal) run 2: pompa 40% pintu 100% rekam 90s
+2026-12-04T18:16:35.426,S07,BATAL N2: mode STOP / STANDBY - dihentikan (STOP)
+2026-12-04T18:16:38.744,S07,MULAI S50 (tersumbat) run 2: pompa 40% pintu 50% rekam 90s
+2026-12-04T18:18:38.910,S07,SELESAI S50 run 2
+2026-12-04T18:18:38.952,S07,AUTO selesai
+2026-12-04T18:18:52.319,S07,logger selesai
