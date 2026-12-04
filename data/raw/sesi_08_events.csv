@@ -1,0 +1,48 @@
+timestamp,session_id,event
+2026-12-04T18:55:46.447,S08,"logger v2 mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=30s; target 90 baris stabil/kondisi; maks luap 5; lanjut < 5.0 cm"
+2026-12-04T18:56:05.364,S08,AUTO urutan: S70 S100 A1 N1 A1 S100 A2 S50 S50 A2 N2 N2 N1 S30 S70 S30
+2026-12-04T18:56:08.692,S08,MULAI S70 (tersumbat) run 1: pompa 40% pintu 30% target 90 baris stabil
+2026-12-04T18:58:08.028,S08,SELESAI S70 run 1: 90/90 baris stabil
+2026-12-04T18:58:08.081,S08,MULAI S100 (tersumbat) run 1: pompa 30% pintu 0% target 90 baris stabil
+2026-12-04T18:59:35.993,S08,"BERHENTI S100: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 57 baris"
+2026-12-04T18:59:35.993,S08,SELESAI S100 run 1: 57/90 baris stabil
+2026-12-04T18:59:39.253,S08,MULAI A1 (aliran_tinggi) run 1: pompa 45% pintu 100% target 90 baris stabil
+2026-12-04T19:00:20.375,S08,"BERHENTI A1: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 10 baris"
+2026-12-04T19:00:20.375,S08,SELESAI A1 run 1: 10/90 baris stabil
+2026-12-04T19:00:23.607,S08,MULAI N1 (normal) run 1: pompa 30% pintu 100% target 90 baris stabil
+2026-12-04T19:02:23.140,S08,SELESAI N1 run 1: 90/90 baris stabil
+2026-12-04T19:02:23.243,S08,MULAI A1 (aliran_tinggi) run 2: pompa 45% pintu 100% target 90 baris stabil
+2026-12-04T19:02:34.892,S08,"BERHENTI A1: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 0 baris"
+2026-12-04T19:02:34.892,S08,SELESAI A1 run 2: 0/90 baris stabil
+2026-12-04T19:02:38.122,S08,MULAI S100 (tersumbat) run 2: pompa 30% pintu 0% target 90 baris stabil
+2026-12-04T19:04:38.617,S08,SELESAI S100 run 2: 90/90 baris stabil
+2026-12-04T19:04:38.679,S08,MULAI A2 (aliran_tinggi) run 1: pompa 55% pintu 100% target 90 baris stabil
+2026-12-04T19:05:41.871,S08,"LUAP ke-1 saat A2 (mode ALARM / LUAP): alarm, pintu dinaikkan, terkumpul 33/90"
+2026-12-04T19:05:55.919,S08,"LANJUT A2 (aliran_tinggi) run 1: pompa 55% pintu 100% target 90 baris stabil, sudah 33"
+2026-12-04T19:07:22.769,S08,SELESAI A2 run 1: 90/90 baris stabil (dengan 1x luap)
+2026-12-04T19:07:22.842,S08,MULAI S50 (tersumbat) run 1: pompa 40% pintu 50% target 90 baris stabil
+2026-12-04T19:08:08.006,S08,"BERHENTI S50: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 14 baris"
+2026-12-04T19:08:08.006,S08,SELESAI S50 run 1: 14/90 baris stabil
+2026-12-04T19:08:11.237,S08,MULAI S50 (tersumbat) run 2: pompa 40% pintu 50% target 90 baris stabil
+2026-12-04T19:10:15.094,S08,SELESAI S50 run 2: 90/90 baris stabil
+2026-12-04T19:10:15.150,S08,MULAI A2 (aliran_tinggi) run 2: pompa 55% pintu 100% target 90 baris stabil
+2026-12-04T19:10:27.682,S08,"BERHENTI A2: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 0 baris"
+2026-12-04T19:10:27.682,S08,SELESAI A2 run 2: 0/90 baris stabil
+2026-12-04T19:10:30.912,S08,MULAI N2 (normal) run 1: pompa 40% pintu 100% target 90 baris stabil
+2026-12-04T19:12:50.939,S08,SELESAI N2 run 1: 90/90 baris stabil
+2026-12-04T19:12:51.029,S08,MULAI N2 (normal) run 2: pompa 40% pintu 100% target 90 baris stabil
+2026-12-04T19:15:29.610,S08,"BERHENTI N2: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 89 baris"
+2026-12-04T19:15:29.610,S08,SELESAI N2 run 2: 89/90 baris stabil
+2026-12-04T19:15:32.823,S08,MULAI N1 (normal) run 2: pompa 30% pintu 100% target 90 baris stabil
+2026-12-04T19:17:32.694,S08,SELESAI N1 run 2: 90/90 baris stabil
+2026-12-04T19:17:32.776,S08,MULAI S30 (tersumbat) run 1: pompa 40% pintu 70% target 90 baris stabil
+2026-12-04T19:17:57.868,S08,"BERHENTI S30: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 0 baris"
+2026-12-04T19:17:57.868,S08,SELESAI S30 run 1: 0/90 baris stabil
+2026-12-04T19:18:01.092,S08,MULAI S70 (tersumbat) run 2: pompa 40% pintu 30% target 90 baris stabil
+2026-12-04T19:18:30.169,S08,"BERHENTI S70: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 0 baris"
+2026-12-04T19:18:30.169,S08,SELESAI S70 run 2: 0/90 baris stabil
+2026-12-04T19:18:33.417,S08,MULAI S30 (tersumbat) run 2: pompa 40% pintu 70% target 90 baris stabil
+2026-12-04T19:19:26.362,S08,"BERHENTI S30: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 21 baris"
+2026-12-04T19:19:26.362,S08,SELESAI S30 run 2: 21/90 baris stabil
+2026-12-04T19:19:29.574,S08,AUTO selesai. Baris stabil per kondisi: N1 180/180 | N2 179/180 | A1 10/180 | A2 90/180 | S30 21/180 | S50 104/180 | S70 90/180 | S100 147/180
+2026-12-04T19:19:56.741,S08,logger selesai
