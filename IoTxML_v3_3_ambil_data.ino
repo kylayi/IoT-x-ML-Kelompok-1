@@ -44,8 +44,8 @@ float FLOW_K_HZ_OUT = 7.5;                     // Hz per (L/min) sensor outlet
 // --- geometri ultrasonik ---
 // Jarak muka transduser ke DASAR DALAM akuarium (ukur sendiri dgn penggaris, mm).
 // Level air = TINGGI_SENSOR - jarak terukur.
-float TINGGI_SENSOR_HULU_MM  = 120.0;
-float TINGGI_SENSOR_HILIR_MM = 120.0;
+float TINGGI_SENSOR_HULU_MM  = 90.0;
+float TINGGI_SENSOR_HILIR_MM = 90.0;
 
 // --- ambang deteksi (sesuaikan saat uji) ---
 float DL_SUMBAT_MM      = 20.0;   // selisih level hulu - hilir yang dianggap tidak wajar
