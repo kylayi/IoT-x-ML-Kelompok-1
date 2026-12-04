@@ -1,0 +1,26 @@
+timestamp,session_id,event
+2026-12-04T19:43:09.310,S10,"logger v2 mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=30s; target 120 baris stabil/kondisi; maks luap 5; lanjut < 5.0 cm"
+2026-12-04T19:43:38.342,S10,AUTO urutan: A2 A1@50 A1@50 A2
+2026-12-04T19:43:41.610,S10,MULAI A2 (aliran_tinggi) run 1: pompa 55% pintu 100% target 120 baris stabil
+2026-12-04T19:45:07.848,S10,"LUAP ke-1 saat A2 (mode ALARM / LUAP): alarm, pintu dinaikkan, terkumpul 55/120"
+2026-12-04T19:45:20.970,S10,"LANJUT A2 (aliran_tinggi) run 1: pompa 55% pintu 100% target 120 baris stabil, sudah 55"
+2026-12-04T19:46:42.678,S10,"LUAP ke-2 saat A2 (mode ALARM / LUAP): alarm, pintu dinaikkan, terkumpul 106/120"
+2026-12-04T19:46:55.730,S10,"LANJUT A2 (aliran_tinggi) run 1: pompa 55% pintu 100% target 120 baris stabil, sudah 106"
+2026-12-04T19:47:39.816,S10,SELESAI A2 run 1: 120/120 baris stabil (dengan 2x luap)
+2026-12-04T19:47:39.889,S10,MULAI A1@50 (aliran_tinggi) run 1: pompa 50% pintu 100% target 120 baris stabil
+2026-12-04T19:50:09.674,S10,SELESAI A1@50 run 1: 120/120 baris stabil
+2026-12-04T19:50:09.770,S10,MULAI A1@50 (aliran_tinggi) run 2: pompa 50% pintu 100% target 120 baris stabil
+2026-12-04T19:52:35.795,S10,"BERHENTI A1@50: mode STOP / STANDBY (tombol/perintah STOP), terkumpul 105 baris"
+2026-12-04T19:52:35.797,S10,SELESAI A1@50 run 2: 105/120 baris stabil
+2026-12-04T19:52:39.048,S10,MULAI A2 (aliran_tinggi) run 2: pompa 55% pintu 100% target 120 baris stabil
+2026-12-04T19:54:09.806,S10,"LUAP ke-1 saat A2 (mode ALARM / LUAP): alarm, pintu dinaikkan, terkumpul 60/120"
+2026-12-04T19:54:22.846,S10,"LANJUT A2 (aliran_tinggi) run 2: pompa 55% pintu 100% target 120 baris stabil, sudah 60"
+2026-12-04T19:55:31.508,S10,"LUAP ke-2 saat A2 (mode ALARM / LUAP): alarm, pintu dinaikkan, terkumpul 98/120"
+2026-12-04T19:55:44.568,S10,"LANJUT A2 (aliran_tinggi) run 2: pompa 55% pintu 100% target 120 baris stabil, sudah 98"
+2026-12-04T19:56:36.961,S10,SELESAI A2 run 2: 120/120 baris stabil (dengan 2x luap)
+2026-12-04T19:56:37.010,S10,AUTO selesai. Baris stabil per kondisi: A2 240/240 | A1@50 225/240
+2026-12-04T19:57:20.788,S10,logger selesai
+2026-12-04T19:57:35.102,S10,"logger v2 mulai; host=192.168.100.31; pompa={'rendah': 30, 'sedang': 40, 'tinggi': 45, 'maks': 55}; transisi=30s; target 15 baris stabil/kondisi; maks luap 5; lanjut < 5.0 cm"
+2026-12-04T19:57:38.366,S10,MULAI A1@50 (aliran_tinggi) run 1: pompa 50% pintu 100% target 15 baris stabil
+2026-12-04T19:58:22.968,S10,SELESAI A1@50 run 1: 15/15 baris stabil
+2026-12-04T19:58:53.460,S10,logger selesai
