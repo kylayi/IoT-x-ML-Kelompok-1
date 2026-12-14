@@ -1,0 +1,133 @@
+{
+  "C1": 0.001,
+  "C2": 1,
+  "hasil": {
+    "satu_tahap": {
+      "validasi": {
+        "f1_makro": 0.9628,
+        "recall_tersumbat": 0.9434
+      },
+      "uji_s08": {
+        "f1_makro": 1.0,
+        "recall_tersumbat": 1.0
+      },
+      "cv_per_sesi": {
+        "01": 0.5627,
+        "02": 0.8254,
+        "03": 0.749,
+        "04": 0.833,
+        "05": 0.8911,
+        "06": 0.9474,
+        "07": 0.9929,
+        "08": 1.0
+      },
+      "cv_rata2": 0.8502,
+      "cv_std": 0.1453,
+      "jalan_pintas_tetap_tersumbat": {
+        "1.0 L/min": 0.755,
+        "2.5 L/min": 0.633,
+        "3.0 L/min": 0.381,
+        "4.0 L/min": 0.014,
+        "5.0 L/min": 0.0
+      },
+      "transisi_s08": {
+        "sumbatan_terdeteksi": "2/2",
+        "detik_alarm": [
+          15.5,
+          14.7
+        ],
+        "alarm_palsu": "1/7",
+        "alarm_palsu_di": [
+          "A1"
+        ]
+      },
+      "prediksi_ms": 1.73,
+      "cm_uji": [
+        [
+          136,
+          0,
+          0
+        ],
+        [
+          0,
+          37,
+          0
+        ],
+        [
+          0,
+          0,
+          65
+        ]
+      ]
+    },
+    "dua_tahap": {
+      "validasi": {
+        "f1_makro": 0.9557,
+        "recall_tersumbat": 0.9434
+      },
+      "uji_s08": {
+        "f1_makro": 0.9851,
+        "recall_tersumbat": 1.0
+      },
+      "cv_per_sesi": {
+        "01": 0.4253,
+        "02": 0.8618,
+        "03": 0.8291,
+        "04": 0.975,
+        "05": 0.8424,
+        "06": 0.9528,
+        "07": 0.9606,
+        "08": 0.9851
+      },
+      "cv_rata2": 0.854,
+      "cv_std": 0.1842,
+      "jalan_pintas_tetap_tersumbat": {
+        "1.0 L/min": 0.81,
+        "2.5 L/min": 0.81,
+        "3.0 L/min": 0.81,
+        "4.0 L/min": 0.81,
+        "5.0 L/min": 0.81
+      },
+      "transisi_s08": {
+        "sumbatan_terdeteksi": "2/2",
+        "detik_alarm": [
+          17.6,
+          16.7
+        ],
+        "alarm_palsu": "2/7",
+        "alarm_palsu_di": [
+          "A1",
+          "N1"
+        ]
+      },
+      "prediksi_ms": 3.91,
+      "cm_uji": [
+        [
+          132,
+          0,
+          4
+        ],
+        [
+          0,
+          37,
+          0
+        ],
+        [
+          0,
+          0,
+          65
+        ]
+      ],
+      "koef_tahap1": {
+        "hulu_mean": 0.042,
+        "hilir_mean": -0.402,
+        "dL_mean": 0.613,
+        "dL_std": -0.035,
+        "hulu_slope": -0.006,
+        "hilir_slope": -0.042,
+        "hulu_std": -0.019,
+        "hilir_std": -0.008
+      }
+    }
+  }
+}

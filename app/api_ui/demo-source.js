@@ -1,0 +1,11 @@
+import {config} from './config.js?v=2.1';
+const modes={normal:[1.8,1.72,3.9,3.6,'NORMAL'],inflow:[2.8,2.7,6.4,6.1,'ALIRAN_MASUK_TINGGI'],blocked:[1.8,1.65,8.1,3.2,'TERSUMBAT']};
+function sample(t,scenario){const m=modes[scenario]||modes.normal, x=Math.sin(t/17000)*.06;
+ return {timestamp:t,sessionId:'DEMO-ONLY',inletLpm:m[0]+x,outletLpm:m[1]+x*.7,upstreamCm:m[2]+x,downstreamCm:m[3]+x*.7,pumpOn:true,pumpDutyPct:scenario==='inflow'?85:45,gateOpenPct:scenario==='blocked'?0:100,wifiRssi:-55,uptimeSec:Math.floor(t/1000)%3600,source:'demo',floatSafe:null,sensorValid:scenario!=='invalid',hardwareMode:'AUTO',hardwareCondition:scenario==='invalid'?'SENSOR INVALID':scenario==='blocked'?'SUMBATAN':'NORMAL'};}
+function predict(r,s){return s==='invalid'?null:{timestamp:r.timestamp,sourceTimestamp:r.timestamp,label:(modes[s]||modes.normal)[4],source:'demo',modelVersion:'Simulasi — bukan model ML',confidence:null};}
+export function createDemoSource(){let timer,cb,scenario='normal',paused=false;const state={latest:null,history:[],prediction:null,predictionHistory:[],logs:[],connected:null,backend:null,health:null,errors:{},reads:{}};
+ const now=Date.now();for(let i=180;i>=1;i--){const t=now-i*5000,s=i>120?'normal':i>60?'inflow':'blocked',r=sample(t,s);state.history.push(r);state.predictionHistory.push(predict(r,s));}
+ const emit=()=>cb?.onData({...state,history:[...state.history],predictionHistory:[...state.predictionHistory],logs:[...state.logs]});
+ function tick(){if(paused)return;if(scenario==='offline'){state.demoOffline=true;emit();return;}state.demoOffline=false;const t=Date.now(),r=sample(t,scenario),p=predict(r,scenario);state.latest=r;state.prediction=p;state.history.push(r);if(p)state.predictionHistory.push(p);state.history=state.history.slice(-1000);state.predictionHistory=state.predictionHistory.slice(-1000);state.health={timestamp:t,esp32Online:true,mqttConnected:true,inferenceOnline:true};emit();}
+ return {start(next){cb=next;state.logs.push({timestamp:Date.now(),message:'Simulasi lokal dimulai',level:'DEMO'});tick();timer=setInterval(tick,config.intervalMs);},stop(){clearInterval(timer);cb=null;},setScenario(s){scenario=s;state.logs.push({timestamp:Date.now(),message:`Skenario simulasi: ${s}`,level:'DEMO'});if(!paused)tick();else emit();},setPaused(p){paused=p;if(!p)tick();else emit();}};
+}
